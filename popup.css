@@ -4,7 +4,7 @@
 }
 * { box-sizing: border-box; }
 body {
-  width: 392px; margin: 0; padding: 10px 22px 12px 12px;
+  width: 380px; margin: 0; padding: 10px 12px 12px;
   background: var(--bg); color: var(--text);
   font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -51,3 +51,9 @@ button.primary { background: var(--accent); color: #1c1c1e; font-weight: 700; bo
 .logo-row { display: flex; gap: 6px; margin: 10px 0 4px; flex-wrap: wrap; }
 #logo-size-row { margin-top: 6px; }
 #logo-size-row input { width: 100%; accent-color: var(--accent); }
+
+/* Keep grid/flex children from stretching the popup past its width,
+   which was eating the right padding. */
+.grid > *, #presets button, .logo-row button, header .hint { min-width: 0; }
+.grid select, .color-row input { min-width: 0; }
+#text, .grid, #presets, .logo-row { max-width: 100%; }
