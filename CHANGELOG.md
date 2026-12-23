@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to QR Wrider are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+### Added
+
+- First release. One-click QR code for the current page, ported from the
+  Avabi QR studio (vivdigital/avabi).
+- Editable text with link/plain-text hints and capacity errors.
+- Color presets plus custom foreground/background (picker + hex) with a
+  low-contrast warning.
+- Square/rounded/circle modules and corners, error correction L/M/Q/H,
+  export sizes 128–1024 px.
+- Center logo from an uploaded image or the site's favicon, 15–35% size,
+  with error correction nudged up automatically.
+- Download PNG (named after the site) and copy image to clipboard.
+- Right-click menus for page, link, selected text and image.
+- Keyboard shortcut Ctrl+Shift+Q (Cmd+Shift+Q on macOS).
+- Settings persisted locally; minimal permissions (activeTab, contextMenus,
+  storage, favicon), no host access, fully offline.
