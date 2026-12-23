@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+### Changed
+
+- Compact two-column popup (560px wide): single-line URL box, smaller
+  192px preview on the left with Download/Copy under it, all controls on
+  the right. Everything fits without scrolling.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

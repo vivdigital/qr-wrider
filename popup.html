@@ -9,58 +9,63 @@
 <header>
   <span class="scanner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <strong>QR Wrider</strong>
+  <span id="hint" class="hint"></span>
 </header>
 
-<textarea id="text" rows="2" placeholder="URL or any text" spellcheck="false"></textarea>
-<p id="hint" class="hint"></p>
+<input id="text" type="text" placeholder="URL or any text" spellcheck="false" autocomplete="off">
 
-<div id="preview-wrap"><img id="preview" alt="QR code preview"></div>
-<p id="error" class="error" hidden></p>
-<p id="contrast" class="error" hidden>Low contrast — some scanners may struggle with these colors.</p>
+<main>
+  <section id="left">
+    <div id="preview-wrap"><img id="preview" alt="QR code preview"></div>
+    <p id="error" class="error" hidden></p>
+    <p id="contrast" class="error" hidden>Low contrast — some scanners may struggle.</p>
+    <div class="actions">
+      <button id="download" class="primary">Download PNG</button>
+      <button id="copy">Copy image</button>
+    </div>
+    <p id="toast" role="status"></p>
+  </section>
 
-<div id="presets" role="group" aria-label="Color presets"></div>
+  <section id="right">
+    <div id="presets" role="group" aria-label="Color presets"></div>
 
-<div class="grid">
-  <label>Foreground
-    <span class="color-row"><input type="color" id="fg-color"><input id="fg-hex" spellcheck="false"></span>
-  </label>
-  <label>Background
-    <span class="color-row"><input type="color" id="bg-color"><input id="bg-hex" spellcheck="false"></span>
-  </label>
-  <label>Modules
-    <select id="modules"><option value="square">Square</option><option value="rounded">Rounded</option><option value="circle">Circle</option></select>
-  </label>
-  <label>Corners
-    <select id="corners"><option value="square">Square</option><option value="rounded">Rounded</option><option value="circle">Circle</option></select>
-  </label>
-  <label>Error correction
-    <select id="ecc">
-      <option value="L">Low (~7%)</option>
-      <option value="M" selected>Medium (~15%)</option>
-      <option value="Q">Quartile (~25%)</option>
-      <option value="H">High (~30%)</option>
-    </select>
-  </label>
-  <label>Export size
-    <select id="size"></select>
-  </label>
-</div>
+    <div class="grid">
+      <label>Foreground
+        <span class="color-row"><input type="color" id="fg-color"><input id="fg-hex" spellcheck="false"></span>
+      </label>
+      <label>Background
+        <span class="color-row"><input type="color" id="bg-color"><input id="bg-hex" spellcheck="false"></span>
+      </label>
+      <label>Modules
+        <select id="modules"><option value="square">Square</option><option value="rounded">Rounded</option><option value="circle">Circle</option></select>
+      </label>
+      <label>Corners
+        <select id="corners"><option value="square">Square</option><option value="rounded">Rounded</option><option value="circle">Circle</option></select>
+      </label>
+      <label>Error correction
+        <select id="ecc">
+          <option value="L">Low (~7%)</option>
+          <option value="M" selected>Medium (~15%)</option>
+          <option value="Q">Quartile (~25%)</option>
+          <option value="H">High (~30%)</option>
+        </select>
+      </label>
+      <label>Export size
+        <select id="size"></select>
+      </label>
+    </div>
 
-<div class="logo-row">
-  <button id="logo-upload" type="button">Add logo…</button>
-  <button id="logo-favicon" type="button">Use site favicon</button>
-  <button id="logo-remove" type="button" hidden>Remove logo</button>
-  <input type="file" id="logo-file" accept="image/*" hidden>
-</div>
-<label id="logo-size-row" hidden>Logo size <span id="logo-percent-label"></span>
-  <input type="range" id="logo-percent" min="15" max="35" step="5" value="25">
-</label>
-
-<div class="actions">
-  <button id="download" class="primary">Download PNG</button>
-  <button id="copy">Copy image</button>
-</div>
-<p id="toast" role="status"></p>
+    <div class="logo-row">
+      <button id="logo-upload" type="button">Add logo…</button>
+      <button id="logo-favicon" type="button">Use site favicon</button>
+      <button id="logo-remove" type="button" hidden>Remove</button>
+      <input type="file" id="logo-file" accept="image/*" hidden>
+    </div>
+    <label id="logo-size-row" hidden>Logo size <span id="logo-percent-label"></span>
+      <input type="range" id="logo-percent" min="15" max="35" step="5" value="25">
+    </label>
+  </section>
+</main>
 
 <script src="vendor/qrcode.js"></script>
 <script src="qr.js"></script>
