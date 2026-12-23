@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Fixed
+
+- Right padding was being eaten because grid/flex children (long select
+  options, color rows) stretched the popup past its set width. Children now
+  have `min-width: 0` and the popup is a clean 380px with 12px padding.
+
 ## [0.2.0] - 2026-12-23
 
 ### Changed

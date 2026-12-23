@@ -38,10 +38,10 @@ describe("qr core (ported from Avabi)", () => {
 });
 
 describe("packaging", () => {
-  it("manifest is MV3 0.2.0, minimal permissions, files exist", () => {
+  it("manifest is MV3 0.2.1, minimal permissions, files exist", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
     assert.equal(manifest.manifest_version, 3);
-    assert.equal(manifest.version, "0.2.0");
+    assert.equal(manifest.version, "0.2.1");
     assert.ok(!manifest.host_permissions, "no host permissions");
     assert.ok(!manifest.permissions.includes("tabs"), "activeTab, not tabs");
     for (const rel of ["background.js", "qr.js", "vendor/qrcode.js",
