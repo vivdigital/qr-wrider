@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+### Changed
+
+- Back to the narrow popup Fayez preferred, with Download/Copy beside the
+  172px preview instead of below the controls, single-line URL box, hint in
+  the header, and proper right-side padding.
+
 ## [0.1.1] - 2026-12-23
 
 ### Changed
