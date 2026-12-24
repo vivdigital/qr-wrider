@@ -7,27 +7,46 @@ const state = {
   modules: "square", corners: "square", ecc: "M", size: 1024,
   logo: null, logoPercent: LOGO_DEFAULT
 };
+const PENDING_TTL_MS = 2 * 60 * 1000;
 let pageUrl = "";
 let renderToken = 0;
 
 function toast(msg) {
   $("#toast").textContent = msg;
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => { $("#toast").textContent = ""; }, 3000);
+  toast._t = setTimeout(() => { $("#toast").textContent = ""; }, 4000);
 }
 
 function currentStyle() {
   return { ...state };
 }
 
+function currentText() {
+  return $("#text").value;
+}
+
+function autoSizeText() {
+  const el = $("#text");
+  el.style.height = "auto";
+  el.style.height = Math.min(120, Math.max(34, el.scrollHeight + 2)) + "px";
+}
+
+function showEmpty() {
+  $("#preview").hidden = true;
+  $("#preview").removeAttribute("src");
+  $("#placeholder").hidden = false;
+}
+
 async function render() {
-  const text = $("#text").value.trim();
+  const text = currentText();
   $("#hint").textContent = contentHint(text);
+  autoSizeText();
   const token = ++renderToken;
   const errorEl = $("#error");
-  if (!text) {
-    $("#preview").classList.add("empty");
+  if (isBlank(text)) {
+    showEmpty();
     errorEl.hidden = true;
+    $("#contrast").hidden = true;
     return;
   }
   try {
@@ -35,28 +54,29 @@ async function render() {
     const canvas = await renderQrCanvas(text, { ...currentStyle(), size: 512 });
     if (token !== renderToken) return;
     $("#preview").src = canvas.toDataURL("image/png");
-    $("#preview").classList.remove("empty");
+    $("#preview").hidden = false;
+    $("#placeholder").hidden = true;
     errorEl.hidden = true;
   } catch (e) {
     if (token !== renderToken) return;
     errorEl.textContent = e.message;
     errorEl.hidden = false;
-    $("#preview").classList.add("empty");
+    showEmpty();
   }
   $("#contrast").hidden = contrastRatio(state.fg, state.bg) >= 3;
 }
 
-async function exportCanvas() {
-  const text = $("#text").value.trim();
-  if (!text) throw new Error("Nothing to encode yet.");
-  return renderQrCanvas(text, currentStyle());
+function requireText() {
+  const text = currentText();
+  if (isBlank(text)) throw new Error("Nothing to encode yet.");
+  return text;
 }
 
 function saveSettings() {
   const { logo, ...rest } = state;
   const toSave = { ...rest };
   // Keep the logo only if it is reasonably small.
-  if (logo && logo.length < 400_000) toSave.logo = logo;
+  if (logo && logo.length < LOGO_STORE_LIMIT) toSave.logo = logo;
   chrome.storage.local.set({ qwSettings: toSave }).catch(() => {});
 }
 
@@ -101,6 +121,25 @@ function buildPresets() {
   }
 }
 
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// Apply a new logo and report side effects (EC bump, not saved) in the status line.
+function applyLogo(logo, label) {
+  const before = state.ecc;
+  const ecc = eccForLogo(before);
+  update({ logo, ecc });
+  const notes = [];
+  if (ecc !== before) notes.push(`EC → ${ecc}`);
+  if (logo && logo.length >= LOGO_STORE_LIMIT) notes.push("too large to save across sessions");
+  toast(label + (notes.length ? ` (${notes.join("; ")})` : "") + ".");
+}
+
 function wire() {
   $("#text").addEventListener("input", render);
   for (const [colorId, hexId, key] of [["#fg-color", "#fg-hex", "fg"], ["#bg-color", "#bg-hex", "bg"]]) {
@@ -122,51 +161,64 @@ function wire() {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      // A center logo eats modules; nudge error correction up if it is low.
-      const ecc = state.ecc === "L" || state.ecc === "M" ? "Q" : state.ecc;
-      update({ logo: reader.result, ecc });
-      toast("Logo added" + (ecc !== state.ecc ? "" : "") + ".");
-    };
+    reader.onload = () => applyLogo(reader.result, "Logo added");
+    reader.onerror = () => toast("Could not read that logo.");
     reader.readAsDataURL(file);
+    e.target.value = "";
   });
   $("#logo-favicon").addEventListener("click", async () => {
-    const target = pageUrl || $("#text").value.trim();
+    const typed = currentText().trim();
+    const target = /^https?:\/\//i.test(typed) ? typed : pageUrl;
     if (!/^https?:\/\//i.test(target)) { toast("No site URL to take a favicon from."); return; }
     const url = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(target)}&size=64`);
     try {
       const blob = await (await fetch(url)).blob();
       const reader = new FileReader();
-      reader.onload = () => {
-        const ecc = state.ecc === "L" || state.ecc === "M" ? "Q" : state.ecc;
-        update({ logo: reader.result, ecc });
-        toast("Favicon logo added.");
-      };
+      reader.onload = () => applyLogo(reader.result, "Favicon logo added");
       reader.readAsDataURL(blob);
     } catch {
       toast("Could not load that site's favicon.");
     }
   });
-  $("#logo-remove").addEventListener("click", () => update({ logo: null }));
+  $("#logo-remove").addEventListener("click", () => { update({ logo: null }); toast("Logo removed."); });
 
   $("#download").addEventListener("click", async () => {
     try {
-      const canvas = await exportCanvas();
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = downloadName($("#text").value);
-      a.click();
-      toast("PNG downloaded.");
+      const text = requireText();
+      const canvas = await renderQrCanvas(text, currentStyle());
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      downloadBlob(blob, downloadName(text, "png"));
+      toast(exportStatus("PNG", canvas.width, canvas.height, state.size));
+    } catch (e) { toast(e.message); }
+  });
+  $("#download-svg").addEventListener("click", async () => {
+    try {
+      const text = requireText();
+      const { svg, width, height } = await renderQrSvg(text, currentStyle());
+      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), downloadName(text, "svg"));
+      toast(exportStatus("SVG", width, height, state.size));
     } catch (e) { toast(e.message); }
   });
   $("#copy").addEventListener("click", async () => {
     try {
-      const canvas = await exportCanvas();
+      const text = requireText();
+      const canvas = await renderQrCanvas(text, currentStyle());
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast("QR image copied.");
+      toast(`Copied ${canvas.width}×${canvas.height} image.`);
     } catch (e) { toast("Copy failed: " + e.message); }
   });
+}
+
+// Text handed over from the right-click menu wins over the tab URL, but only
+// if it is fresh; stale pending text from a popup that never opened is dropped.
+async function takePendingText() {
+  const session = await chrome.storage.session.get(["qwPendingText", "qwPendingAt"]);
+  if (typeof session.qwPendingText !== "string") return null;
+  await chrome.storage.session.remove(["qwPendingText", "qwPendingAt"]);
+  const age = Date.now() - (Number(session.qwPendingAt) || 0);
+  if (!session.qwPendingAt || age > PENDING_TTL_MS) return null;
+  return session.qwPendingText;
 }
 
 (async () => {
@@ -177,12 +229,10 @@ function wire() {
   const stored = await chrome.storage.local.get("qwSettings");
   if (stored.qwSettings) Object.assign(state, stored.qwSettings);
 
-  // Text handed over from the right-click menu wins over the tab URL.
-  const session = await chrome.storage.session.get("qwPendingText");
-  if (session.qwPendingText) {
-    $("#text").value = session.qwPendingText;
-    pageUrl = session.qwPendingText;
-    await chrome.storage.session.remove("qwPendingText");
+  const pending = await takePendingText();
+  if (pending !== null && !isBlank(pending)) {
+    $("#text").value = pending;
+    pageUrl = pending.trim();
   } else {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.url && /^https?:/i.test(tab.url)) {
