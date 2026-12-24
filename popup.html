@@ -12,12 +12,16 @@
   <span id="hint" class="hint"></span>
 </header>
 
-<input id="text" type="text" placeholder="URL or any text" spellcheck="false" autocomplete="off">
+<textarea id="text" rows="2" placeholder="URL or any text" spellcheck="false" autocomplete="off" aria-label="Text or URL to encode"></textarea>
 
 <div id="top-row">
-  <div id="preview-wrap"><img id="preview" alt="QR code preview"></div>
+  <div id="preview-wrap">
+    <img id="preview" alt="QR code preview" hidden>
+    <p id="placeholder">Type or paste text to generate a QR code</p>
+  </div>
   <div id="side">
     <button id="download" class="primary">Download PNG</button>
+    <button id="download-svg">Download SVG</button>
     <button id="copy">Copy image</button>
     <p id="toast" role="status"></p>
   </div>
@@ -29,10 +33,10 @@
 
 <div class="grid">
   <label>Foreground
-    <span class="color-row"><input type="color" id="fg-color"><input id="fg-hex" spellcheck="false"></span>
+    <span class="color-row"><input type="color" id="fg-color" aria-label="Foreground color"><input id="fg-hex" spellcheck="false" aria-label="Foreground hex"></span>
   </label>
   <label>Background
-    <span class="color-row"><input type="color" id="bg-color"><input id="bg-hex" spellcheck="false"></span>
+    <span class="color-row"><input type="color" id="bg-color" aria-label="Background color"><input id="bg-hex" spellcheck="false" aria-label="Background hex"></span>
   </label>
   <label>Modules
     <select id="modules"><option value="square">Square</option><option value="rounded">Rounded</option><option value="circle">Circle</option></select>

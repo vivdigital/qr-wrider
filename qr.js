@@ -5,12 +5,13 @@
 const QUIET_ZONE = 4;
 const SIZE_OPTIONS = [128, 192, 256, 384, 512, 768, 1024];
 const LOGO_MIN = 15, LOGO_MAX = 35, LOGO_STEP = 5, LOGO_DEFAULT = 25;
+const LOGO_STORE_LIMIT = 400_000; // data-URL chars; larger logos work for this session only
 const PRESETS = [
   { name: "Classic", fg: "#111111", bg: "#ffffff" },
   { name: "Ink", fg: "#1c1915", bg: "#f3eee4" },
   { name: "Night", fg: "#f4efe6", bg: "#1c1915" },
   { name: "Ember", fg: "#9a3412", bg: "#fff6ee" },
-  { name: "Wrider", fg: "#ff3131", bg: "#181a1b" }
+  { name: "Wrider", fg: "#ff3131", bg: "#121212" }
 ];
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -39,19 +40,26 @@ function snapLogoPercent(value) {
   const stepped = Math.round(value / LOGO_STEP) * LOGO_STEP;
   return Math.min(LOGO_MAX, Math.max(LOGO_MIN, stepped));
 }
+// Only whitespace-only input counts as empty; intentional leading/trailing
+// spaces are part of the encoded content and are preserved.
+function isBlank(text) {
+  return String(text ?? "").trim().length === 0;
+}
 function contentHint(text) {
   const trimmed = String(text || "").trim();
   if (!trimmed) return "Phones open this as a link only when it starts with http:// or https://.";
   if (/^https?:\/\//i.test(trimmed)) return "Scanners will open this as a link.";
+  if (/^BEGIN:VCARD/i.test(trimmed)) return "Scanners will read this as a contact card.";
+  if (/^WIFI:/i.test(trimmed)) return "Scanners will offer to join this Wi-Fi network.";
   if (/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(trimmed)) return "Add https:// if this should open as a link.";
   return "Encoded as plain text, not a link.";
 }
-function downloadName(text) {
+function downloadName(text, ext = "png") {
   try {
     const host = new URL(String(text).trim()).hostname.replace(/[^a-z0-9.-]+/gi, "");
-    if (host) return `qr-${host}.png`;
+    if (host) return `qr-${host}.${ext}`;
   } catch { /* plain text */ }
-  return "qr-code.png";
+  return `qr-code.${ext}`;
 }
 function resolveExport(modules, target) {
   const unit = modules + QUIET_ZONE * 2;
@@ -59,9 +67,21 @@ function resolveExport(modules, target) {
   if (fitted >= 2) return { size: target, scale: fitted };
   return { size: unit * 2, scale: 2 };
 }
+// Status text for a saved export, noting when a dense code needed more pixels.
+function exportStatus(kind, width, height, requested) {
+  const dims = `${width}×${height}`;
+  if (width > requested) return `Saved ${dims} ${kind} (min size for scannability)`;
+  return `Saved ${dims} ${kind}.`;
+}
 function capacityMessage(ecc) {
   if (ecc === "L") return "That text is too long for any QR code. Shorten it.";
   return "That text is too long for this error-correction level. Shorten it, or switch to Low.";
+}
+// Adding a center logo eats modules; nudge error correction up if it is low.
+// A center logo can cover up to 35% of the symbol; Q did not always decode at
+// 35% (verified with zxing), so adding a logo raises error correction to H.
+function eccForLogo(ecc) {
+  return "H";
 }
 
 // Returns {count, isDark(row,col)} or throws with a friendly message.
@@ -133,13 +153,17 @@ function loadImage(src) {
     image.src = src;
   });
 }
-function drawLogo(ctx, image, modules, scale, style) {
-  if (!image.naturalWidth || !image.naturalHeight) return;
-  const symbol = modules * scale, origin = QUIET_ZONE * scale;
+// Logo plate geometry shared by the PNG and SVG renderers.
+function logoGeometry(modules, unit, style) {
+  const symbol = modules * unit, origin = QUIET_ZONE * unit;
   const clear = Math.max(0.12, (modules - 16) / modules);
   const fraction = Math.min(style.logoPercent / 100, clear);
   const plate = symbol * fraction;
-  const cx = origin + symbol / 2, cy = origin + symbol / 2;
+  return { plate, cx: origin + symbol / 2, cy: origin + symbol / 2 };
+}
+function drawLogo(ctx, image, modules, scale, style) {
+  if (!image.naturalWidth || !image.naturalHeight) return;
+  const { plate, cx, cy } = logoGeometry(modules, scale, style);
   ctx.fillStyle = style.bg;
   if (style.corners === "circle") {
     ctx.beginPath(); ctx.arc(cx, cy, plate / 2, 0, Math.PI * 2); ctx.fill();
@@ -156,7 +180,7 @@ function drawLogo(ctx, image, modules, scale, style) {
 }
 
 // style: {fg,bg,ecc,size,modules,corners,logo,logoPercent}
-// Returns a canvas at the requested export size.
+// Returns a canvas at the requested export size (or larger for dense codes).
 async function renderQrCanvas(text, style) {
   const { count, isDark } = buildMatrix(text, style.ecc);
   const exported = resolveExport(count, style.size);
@@ -190,7 +214,87 @@ async function renderQrCanvas(text, style) {
   return fitted;
 }
 
+// ---------- SVG export ----------
+const n2 = (v) => String(Math.round(v * 1000) / 1000);
+function svgRect(x, y, w, h, r, fill) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  return `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"` +
+    (radius ? ` rx="${n2(radius)}"` : "") + ` fill="${fill}"/>`;
+}
+function svgCircle(cx, cy, r, fill) {
+  return `<circle cx="${n2(cx)}" cy="${n2(cy)}" r="${n2(r)}" fill="${fill}"/>`;
+}
+function svgModule(col, row, shape, fg) {
+  const x = QUIET_ZONE + col, y = QUIET_ZONE + row;
+  if (shape === "square") return svgRect(x, y, 1, 1, 0, fg);
+  const inset = 0.06, size = 1 - inset * 2, px = x + inset, py = y + inset;
+  if (shape === "circle") return svgCircle(px + size / 2, py + size / 2, size / 2, fg);
+  return svgRect(px, py, size, size, size * 0.35, fg);
+}
+function svgFinder(col, row, style, fg, bg) {
+  const x = QUIET_ZONE + col, y = QUIET_ZONE + row;
+  if (style === "circle") {
+    return svgCircle(x + 3.5, y + 3.5, 3.5, fg) + svgCircle(x + 3.5, y + 3.5, 2.5, bg) +
+      svgCircle(x + 3.5, y + 3.5, 1.5, fg);
+  }
+  const rounded = style === "rounded";
+  return svgRect(x, y, 7, 7, rounded ? 1.6 : 0, fg) +
+    svgRect(x + 1, y + 1, 5, 5, rounded ? 1.05 : 0, bg) +
+    svgRect(x + 2, y + 2, 3, 3, rounded ? 0.7 : 0, fg);
+}
+function escapeXml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+}
+// Logo as a PNG data URL so the SVG is self-contained in any viewer.
+async function logoPngDataUrl(src) {
+  const image = await loadImage(src);
+  if (!image.naturalWidth || !image.naturalHeight) return null;
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  return { href: canvas.toDataURL("image/png"), w: image.naturalWidth, h: image.naturalHeight };
+}
+// Returns {svg, width, height}. Vector units are modules; width/height are px.
+async function renderQrSvg(text, style) {
+  const { count, isDark } = buildMatrix(text, style.ecc);
+  const exported = resolveExport(count, style.size);
+  const units = count + QUIET_ZONE * 2;
+  const fg = normalizeHex(style.fg) || "#000000";
+  const bg = normalizeHex(style.bg) || "#ffffff";
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${exported.size}" height="${exported.size}" viewBox="0 0 ${units} ${units}" shape-rendering="${style.modules === "square" && style.corners === "square" ? "crispEdges" : "geometricPrecision"}">`);
+  parts.push(`<title>${escapeXml(text.length > 200 ? text.slice(0, 200) + "…" : text)}</title>`);
+  parts.push(svgRect(0, 0, units, units, 0, bg));
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (!isDark(row, col) || inFinder(col, row, count)) continue;
+      parts.push(svgModule(col, row, style.modules, fg));
+    }
+  }
+  for (const [col, row] of [[0, 0], [count - 7, 0], [0, count - 7]]) {
+    parts.push(svgFinder(col, row, style.corners, fg, bg));
+  }
+  if (style.logo) {
+    const logo = await logoPngDataUrl(style.logo);
+    if (logo) {
+      const { plate, cx, cy } = logoGeometry(count, 1, style);
+      if (style.corners === "circle") parts.push(svgCircle(cx, cy, plate / 2, bg));
+      else parts.push(svgRect(cx - plate / 2, cy - plate / 2, plate, plate,
+        style.corners === "rounded" ? plate * 0.28 : plate * 0.16, bg));
+      const inner = plate * 0.92;
+      const fit = Math.min(inner / logo.w, inner / logo.h);
+      const dw = logo.w * fit, dh = logo.h * fit;
+      parts.push(`<image x="${n2(cx - dw / 2)}" y="${n2(cy - dh / 2)}" width="${n2(dw)}" height="${n2(dh)}" preserveAspectRatio="xMidYMid meet" href="${logo.href}" xlink:href="${logo.href}"/>`);
+    }
+  }
+  parts.push("</svg>");
+  return { svg: parts.join("\n") + "\n", width: exported.size, height: exported.size };
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { QUIET_ZONE, SIZE_OPTIONS, PRESETS, normalizeHex, contrastRatio,
-    snapLogoPercent, contentHint, downloadName, resolveExport, buildMatrix };
+  module.exports = { QUIET_ZONE, SIZE_OPTIONS, PRESETS, LOGO_STORE_LIMIT, normalizeHex, contrastRatio,
+    snapLogoPercent, isBlank, contentHint, downloadName, resolveExport, exportStatus, eccForLogo,
+    buildMatrix, renderQrSvg };
 }
