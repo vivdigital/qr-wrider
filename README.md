@@ -1,8 +1,8 @@
 # QR Wrider
 
 A QR code for the page you're on, in one click. Click the icon and the
-current tab's URL is already encoded — style it, download the PNG, or copy
-the image. Free, local, no account.
+current tab's URL is already encoded — style it, download the PNG or SVG, or
+copy the image. Free, local, no account.
 
 The QR studio is ported from [Avabi](https://github.com/vivdigital/avabi),
 the QR generator web app.
@@ -10,15 +10,17 @@ the QR generator web app.
 ## Features
 
 - **One click from any page** — popup opens with the tab URL encoded
-  (Ctrl+Shift+Q / Cmd+Shift+Q works too)
-- Editable text, so it doubles as a general QR maker
+  (Ctrl+Shift+Q, or Option+Shift+Q on macOS, works too)
+- Editable multi-line text, so it doubles as a general QR maker and keeps
+  line breaks in vCards and multi-line selections
 - Color presets (Classic, Ink, Night, Ember, Wrider) plus custom
   foreground/background with hex entry and a low-contrast warning
 - Square / rounded / circle modules and corner styles
 - Error correction L/M/Q/H, export sizes 128–1024 px
 - **Center logo** — upload an image or use the site's favicon, size 15–35%
   (error correction is nudged up automatically)
-- **Download PNG** (named after the site) and **copy image** to clipboard
+- **Download PNG** or **SVG** (named after the site) and **copy image** to
+  clipboard
 - Right-click menus: QR code for this page / link / selected text / image
 - Settings remembered between uses
 
@@ -26,7 +28,8 @@ the QR generator web app.
 
 Minimal permissions: `activeTab` (the current tab's URL, only when you
 click), `contextMenus`, `storage`, `favicon`. No host permissions, no
-network calls, nothing leaves your machine.
+network calls, nothing leaves your machine. See the
+[Wrider Privacy Policy](https://wrider.dev/privacy/).
 
 On `chrome://` pages and the Chrome Web Store, Chrome does not share the
 tab URL, so the popup opens with an empty text box there.
@@ -34,7 +37,7 @@ tab URL, so the popup opens with an empty text box there.
 ## Develop
 
 ```
-npm test                 # unit tests (QR core, packaging)
+npm test                 # unit tests (QR core, SVG export, packaging)
 npm run validate         # manifest/icon/file checks
 npm run pack             # build qr-wrider.zip
 npm run icons            # regenerate icons (needs Pillow)

@@ -7,6 +7,41 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Committed generated extension icons on the Obsidian background, plus a GitHub
+  Actions CI and tag-based release workflow.
+- **Download SVG** export: vector output matching module/corner styles, colors,
+  quiet zone and optional embedded logo.
+- `:focus-visible` keyboard focus outlines and a link to the
+  [Wrider Privacy Policy](https://wrider.dev/privacy/).
+- Status notes for exports larger than the chosen size, logos too large to save
+  across sessions, and error correction auto-raised to H when a logo is added.
+
+### Changed
+
+- The text box is now a compact auto-fitting `<textarea>`, so multi-line
+  selections and vCards keep their line breaks.
+- User text is encoded exactly as entered; only whitespace-only input counts as
+  empty (download names are still trimmed).
+- Updated the popup and icons to the Wrider **Obsidian** palette (`#121212` /
+  `#1a1a1a` / `#1f1f1f` / `#f5f5f5`) with the KITT red accent; the Wrider color
+  preset background is now `#121212`.
+- macOS shortcut changed from Command+Shift+Q (system Log Out) to Option+Shift+Q.
+- Right-click menu text is chosen by the clicked menu item and expires after two
+  minutes if the popup never opens.
+
+### Fixed
+
+- The logo size slider stayed visible with no logo because a CSS `display`
+  rule overrode the `hidden` attribute.
+- "QR Wrider" and the header hint wrapped awkwardly in the popup and fallback tab.
+- The empty preview showed a broken-image icon or a stale dimmed QR; it now shows
+  a clean placeholder.
+- Right-click menus are cleared before being recreated on install/update.
+
 ## [0.2.1] - 2026-12-23
 
 ### Fixed
