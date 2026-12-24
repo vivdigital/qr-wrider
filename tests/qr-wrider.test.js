@@ -118,11 +118,11 @@ describe("UI", () => {
 });
 
 describe("packaging", () => {
-  it("manifest is MV3 0.3.0, synced, minimal permissions, safe mac shortcut, icons committed", () => {
+  it("manifest is MV3 0.3.1, synced, minimal permissions, safe mac shortcut, icons committed", () => {
     const manifest = JSON.parse(read("manifest.json"));
     const pkg = JSON.parse(read("package.json"));
     assert.equal(manifest.manifest_version, 3);
-    assert.equal(manifest.version, "0.3.0");
+    assert.equal(manifest.version, "0.3.1");
     assert.equal(pkg.version, manifest.version);
     assert.ok([...manifest.description].length <= 132);
     assert.ok(!manifest.host_permissions, "no host permissions");
