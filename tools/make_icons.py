@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
-"""Draw QR Wrider icons: QR finder squares with the Wrider Scanner red scanner."""
+"""Draw QR Wrider icons: QR finder squares with the Wrider Scanner red scanner on Obsidian."""
 import os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
+OBSIDIAN = (18, 18, 18, 255)       # #121212
+OBSIDIAN_EDGE = (54, 54, 54, 255)  # #363636
+LIGHT = (245, 245, 245, 255)      # #f5f5f5
+
 def finder(d, x, y, u):
-    d.rectangle([x, y, x+7*u, y+7*u], fill=(232,230,227,255))
-    d.rectangle([x+u, y+u, x+6*u, y+6*u], fill=(24,26,27,255))
-    d.rectangle([x+2*u, y+2*u, x+5*u, y+5*u], fill=(232,230,227,255))
+    d.rectangle([x, y, x+7*u, y+7*u], fill=LIGHT)
+    d.rectangle([x+u, y+u, x+6*u, y+6*u], fill=OBSIDIAN)
+    d.rectangle([x+2*u, y+2*u, x+5*u, y+5*u], fill=LIGHT)
 
 def draw(size):
     s = size * 4
     img = Image.new("RGBA", (s, s), (0,0,0,0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, s-1, s-1], radius=s*0.18, fill=(24,26,27,255), outline=(90,95,100,255), width=max(2, s//64))
+    d.rounded_rectangle([0, 0, s-1, s-1], radius=s*0.18, fill=OBSIDIAN, outline=OBSIDIAN_EDGE, width=max(2, s//64))
     u = s / 25.0  # module unit on a 25-module grid with quiet zone
     finder(d, 2*u, 2*u, u)
     finder(d, 16*u, 2*u, u)
     finder(d, 2*u, 16*u, u)
     # scattered modules bottom-right
     for (cx, cy) in [(12,12),(14,12),(12,14),(16,14),(18,12),(20,14),(14,16),(18,16),(12,18),(16,18),(20,18),(14,20),(18,20),(20,20),(12,20)]:
-        d.rectangle([cx*u, cy*u, (cx+1)*u, (cy+1)*u], fill=(232,230,227,255))
+        d.rectangle([cx*u, cy*u, (cx+1)*u, (cy+1)*u], fill=LIGHT)
     # Wrider scanner across the middle
     seg_w, seg_h, gap = s*0.055, s*0.07, s*0.02
     total = 7*seg_w + 6*gap

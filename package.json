@@ -1,5 +1,5 @@
 {
-  "description": "QR code for the page you're on, in one click \u2014 colors, shapes, logo, PNG download and copy",
+  "description": "QR code for the page you're on, in one click — colors, shapes, logo, PNG download and copy",
   "name": "qr-wrider",
   "private": true,
   "scripts": {
@@ -8,5 +8,5 @@
     "test": "node --test tests/*.test.js",
     "validate": "python3 tools/validate_extension.py"
   },
-  "version": "0.2.1"
+  "version": "0.3.0"
 }

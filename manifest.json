@@ -1,10 +1,10 @@
 {
   "action": {
     "default_icon": {
-      "128": "icons/icon128.png",
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
-      "48": "icons/icon48.png"
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     },
     "default_popup": "popup.html",
     "default_title": "QR code for this page"
@@ -17,16 +17,16 @@
       "description": "QR code for this page",
       "suggested_key": {
         "default": "Ctrl+Shift+Q",
-        "mac": "Command+Shift+Q"
+        "mac": "Alt+Shift+Q"
       }
     }
   },
   "description": "QR code for the page you're on, in one click. Colors, shapes, logo, PNG download and copy. Free, local, no account.",
   "icons": {
-    "128": "icons/icon128.png",
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
-    "48": "icons/icon48.png"
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "manifest_version": 3,
   "name": "QR Wrider",
@@ -36,5 +36,5 @@
     "storage",
     "favicon"
   ],
-  "version": "0.2.1"
+  "version": "0.3.0"
 }
