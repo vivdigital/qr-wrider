@@ -49,6 +49,6 @@ Apache-2.0. QR studio ported from Avabi (MIT). QR matrix generation by
 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
 (MIT, Kazuhiko Arase), vendored in `vendor/qrcode.js`.
 Part of the Wrider family with
-[Night Wrider](https://github.com/vivdigital/night-wrider),
+[Dark Wrider](https://github.com/vivdigital/dark-wrider),
 [Deal Wrider](https://github.com/vivdigital/deal-wrider) and
 [Phone Wrider](https://github.com/vivdigital/phone-wrider).
