@@ -118,11 +118,11 @@ describe("UI", () => {
 });
 
 describe("packaging", () => {
-  it("manifest is MV3 0.3.2, synced, minimal permissions, safe mac shortcut, icons committed", () => {
+  it("manifest is MV3 0.3.3, synced, minimal permissions, safe mac shortcut, icons committed", () => {
     const manifest = JSON.parse(read("manifest.json"));
     const pkg = JSON.parse(read("package.json"));
     assert.equal(manifest.manifest_version, 3);
-    assert.equal(manifest.version, "0.3.2");
+    assert.equal(manifest.version, "0.3.3");
     assert.equal(pkg.version, manifest.version);
     assert.ok([...manifest.description].length <= 132);
     assert.ok(!manifest.host_permissions, "no host permissions");
@@ -141,5 +141,37 @@ describe("packaging", () => {
   it("README links the privacy policy and CHANGELOG documents 0.3.0", () => {
     assert.match(read("README.md"), /https:\/\/wrider\.dev\/privacy\//);
     assert.match(read("CHANGELOG.md"), /## \[0\.3\.0\]/);
+  });
+});
+
+describe("logo reset on URL change", () => {
+  const withLogo = { logo: "data:image/png;base64,AAA", logoFor: "https://a.example/", logoPercent: 35,
+    fg: "#111111", bg: "#ffffff", modules: "rounded", corners: "circle", ecc: "H", size: 512 };
+  it("keeps the logo for the exact text it was added for", () => {
+    assert.equal(qr.logoPatchForText(withLogo, "https://a.example/"), null);
+    assert.equal(qr.logoPatchForText(withLogo, "  https://a.example/  "), null);
+  });
+  it("clears logo and resets logo size when the URL changes", () => {
+    assert.deepEqual(qr.logoPatchForText(withLogo, "https://b.example/"),
+      { logo: null, logoFor: null, logoPercent: qr.LOGO_DEFAULT });
+    assert.deepEqual(qr.logoPatchForText(withLogo, "plain text"),
+      { logo: null, logoFor: null, logoPercent: qr.LOGO_DEFAULT });
+  });
+  it("treats a legacy saved logo without an owner URL as stale", () => {
+    const legacy = { ...withLogo }; delete legacy.logoFor;
+    assert.equal(qr.logoPatchForText(legacy, "https://a.example/").logo, null);
+  });
+  it("does nothing when there is no logo, and touches no style settings", () => {
+    assert.equal(qr.logoPatchForText({ logo: null, logoFor: null }, "https://b.example/"), null);
+    const patch = qr.logoPatchForText(withLogo, "https://b.example/");
+    for (const key of ["fg", "bg", "modules", "corners", "ecc", "size"]) {
+      assert.ok(!(key in patch), `${key} preserved`);
+    }
+  });
+  it("popup wires reset into text edits and popup open, and tags logos with their text", () => {
+    const src = read("popup.js");
+    assert.match(src, /logoPatchForText\(state, currentText\(\)\)/);
+    assert.match(src, /logoFor: currentText\(\)\.trim\(\)/);
+    assert.match(src, /toSave\.logoFor = logoFor/);
   });
 });

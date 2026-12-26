@@ -5,7 +5,7 @@ const $ = (s) => document.querySelector(s);
 const state = {
   fg: PRESETS[0].fg, bg: PRESETS[0].bg,
   modules: "square", corners: "square", ecc: "M", size: 1024,
-  logo: null, logoPercent: LOGO_DEFAULT
+  logo: null, logoFor: null, logoPercent: LOGO_DEFAULT
 };
 const PENDING_TTL_MS = 2 * 60 * 1000;
 let pageUrl = "";
@@ -73,10 +73,11 @@ function requireText() {
 }
 
 function saveSettings() {
-  const { logo, ...rest } = state;
+  const { logo, logoFor, ...rest } = state;
   const toSave = { ...rest };
-  // Keep the logo only if it is reasonably small.
-  if (logo && logo.length < LOGO_STORE_LIMIT) toSave.logo = logo;
+  // Keep the logo only if it is reasonably small, together with the exact
+  // text it belongs to so a later popup can tell whether it is stale.
+  if (logo && logo.length < LOGO_STORE_LIMIT) { toSave.logo = logo; toSave.logoFor = logoFor; }
   chrome.storage.local.set({ qwSettings: toSave }).catch(() => {});
 }
 
@@ -133,7 +134,7 @@ function downloadBlob(blob, filename) {
 function applyLogo(logo, label) {
   const before = state.ecc;
   const ecc = eccForLogo(before);
-  update({ logo, ecc });
+  update({ logo, logoFor: currentText().trim(), ecc });
   const notes = [];
   if (ecc !== before) notes.push(`EC → ${ecc}`);
   if (logo && logo.length >= LOGO_STORE_LIMIT) notes.push("too large to save across sessions");
@@ -141,7 +142,18 @@ function applyLogo(logo, label) {
 }
 
 function wire() {
-  $("#text").addEventListener("input", render);
+  $("#text").addEventListener("input", () => {
+    // URL/text changed: a logo added for the previous destination must not
+    // ride along. Style settings (preset, colors, shapes, EC, size) stay.
+    const patch = logoPatchForText(state, currentText());
+    if (patch) {
+      Object.assign(state, patch);
+      syncControls();
+      saveSettings();
+      toast("Logo cleared — the URL changed. Use site favicon to add this site's.");
+    }
+    render();
+  });
   for (const [colorId, hexId, key] of [["#fg-color", "#fg-hex", "fg"], ["#bg-color", "#bg-hex", "bg"]]) {
     $(colorId).addEventListener("input", (e) => update({ [key]: e.target.value }));
     $(hexId).addEventListener("change", (e) => {
@@ -180,7 +192,7 @@ function wire() {
       toast("Could not load that site's favicon.");
     }
   });
-  $("#logo-remove").addEventListener("click", () => { update({ logo: null }); toast("Logo removed."); });
+  $("#logo-remove").addEventListener("click", () => { update({ logo: null, logoFor: null }); toast("Logo removed."); });
 
   $("#download").addEventListener("click", async () => {
     try {
@@ -240,6 +252,9 @@ async function takePendingText() {
       $("#text").value = tab.url;
     }
   }
+  // Popup (re)opened: drop a saved logo that belongs to a different page.
+  const stale = logoPatchForText(state, currentText());
+  if (stale) { Object.assign(state, stale); saveSettings(); }
   syncControls();
   render();
   $("#text").select();

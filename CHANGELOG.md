@@ -7,6 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-26
+
+### Fixed
+
+- Center logo no longer carries over when the URL changes. Navigating to a
+  different site, reopening the popup on another page, or manually editing
+  the URL clears the logo (uploaded or favicon) and resets logo size; click
+  "Use site favicon" to add the current site's favicon. Preset, colors,
+  module/corner shapes, error correction, and export size are preserved.
+
 ## [0.3.2] - 2026-12-26
 
 ### Changed
