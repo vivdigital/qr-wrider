@@ -8,5 +8,5 @@
     "test": "node --test tests/*.test.js",
     "validate": "python3 tools/validate_extension.py"
   },
-  "version": "0.3.1"
+  "version": "0.3.2"
 }
