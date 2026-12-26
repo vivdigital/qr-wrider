@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-26
+
+### Changed
+
+- New full-bleed 16px and 32px toolbar icons from Lumen, so the icon reads clearly on dark and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
+
 ## [0.3.2] - 2026-12-26
 
 ### Changed
