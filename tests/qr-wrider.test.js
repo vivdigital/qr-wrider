@@ -98,7 +98,7 @@ describe("UI", () => {
   it("hides [hidden] elements even when CSS sets display", () => {
     assert.match(read("popup.css"), /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
   });
-  it("uses the Obsidian palette with Wrider Scanner red and focus-visible outlines", () => {
+  it("uses the Obsidian palette with Wrider Red and focus-visible outlines", () => {
     const css = read("popup.css");
     for (const v of ["--bg: #121212", "--panel: #1a1a1a", "--panel-2: #1f1f1f", "--text: #f5f5f5", "--muted: #9a9a9a", "--accent: #ff3131"]) {
       assert.ok(css.includes(v), v);

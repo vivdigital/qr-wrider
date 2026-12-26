@@ -11,7 +11,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Replaced the extension icons with Fred's approved Option A (Unified Wrider Hardware) icon set: `icons/icon16.png`, `icons/icon32.png`, `icons/icon48.png`, `icons/icon128.png`.
+- Replaced the extension icons with Fred's approved Option A (Unified Wrider Scanner Hardware) icon set: `icons/icon16.png`, `icons/icon32.png`, `icons/icon48.png`, `icons/icon128.png`.
 - Added the master vector source `icons/icon.svg` (not included in the release zip).
 
 ## [0.3.0] - 2026-12-23
@@ -34,7 +34,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - User text is encoded exactly as entered; only whitespace-only input counts as
   empty (download names are still trimmed).
 - Updated the popup and icons to the Wrider **Obsidian** palette (`#121212` /
-  `#1a1a1a` / `#1f1f1f` / `#f5f5f5`) with the Wrider Scanner red accent; the Wrider color
+  `#1a1a1a` / `#1f1f1f` / `#f5f5f5`) with the Wrider Red accent; the Wrider color
   preset background is now `#121212`.
 - macOS shortcut changed from Command+Shift+Q (system Log Out) to Option+Shift+Q.
 - Right-click menu text is chosen by the clicked menu item and expires after two

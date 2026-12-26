@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw QR Wrider icons: QR finder squares with the Wrider Scanner red scanner on Obsidian."""
+"""Draw QR Wrider icons: QR finder squares with the Wrider Red scanner on Obsidian."""
 import os
 from PIL import Image, ImageDraw
 
@@ -26,7 +26,7 @@ def draw(size):
     # scattered modules bottom-right
     for (cx, cy) in [(12,12),(14,12),(12,14),(16,14),(18,12),(20,14),(14,16),(18,16),(12,18),(16,18),(20,18),(14,20),(18,20),(20,20),(12,20)]:
         d.rectangle([cx*u, cy*u, (cx+1)*u, (cy+1)*u], fill=LIGHT)
-    # Wrider scanner across the middle
+    # Wrider Scanner across the middle
     seg_w, seg_h, gap = s*0.055, s*0.07, s*0.02
     total = 7*seg_w + 6*gap
     sx, sy = (s-total)/2, s*0.465
