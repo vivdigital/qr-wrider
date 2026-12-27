@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-27
+
+### Added
+
+- Added a gentle, optional review invitation at the bottom of the popup: "Enjoying QR Wrider? Help others find it" with a muted crimson Rate button (opens the Chrome Web Store reviews page in a new tab) and a dismiss button. It appears only after at least 3 days and 5 uses, never on first launch, never blocks any feature, and never appears again once dismissed or once Rate is clicked. No new permissions; the counts stay in local storage. Shown only when installed from the Chrome Web Store, so unpacked copies never link to a missing listing.
+
 ## [0.3.4] - 2026-12-27
 
 ### Changed
