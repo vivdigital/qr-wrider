@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-27
+
+### Changed
+
+- High-contrast v2 16px and 32px toolbar icons from Lumen: solid white silhouettes with vivid Wrider Red scanner bars and a thin dark outline, so the icon stands out on black, dark, and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
+
 ## [0.3.3] - 2026-12-26
 
 ### Changed
