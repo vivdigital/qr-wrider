@@ -242,6 +242,11 @@ async function takePendingText() {
   }
   syncControls();
   render();
+  // Gentle review invitation: counts this open as one genuine use and shows
+  // the prompt only after 3+ days and 5+ uses (never again once dismissed or rated).
+  if (typeof WriderReviewPrompt !== "undefined") {
+    WriderReviewPrompt.maybeShow({ extensionName: "QR Wrider", requireStoreInstall: true }).catch(() => {});
+  }
   $("#text").select();
 })();
 
