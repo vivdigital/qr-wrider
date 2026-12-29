@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-29
+
+### Changed
+
+- Brighter, larger toolbar icons in Wrider crimson.
+
 ## [0.3.5] - 2026-12-27
 
 ### Added
