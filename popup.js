@@ -5,11 +5,13 @@ const $ = (s) => document.querySelector(s);
 const state = {
   fg: PRESETS[0].fg, bg: PRESETS[0].bg,
   modules: "square", corners: "square", ecc: "M", size: 1024,
-  logo: null, logoPercent: LOGO_DEFAULT
+  logo: null, logoFor: null, logoPercent: LOGO_DEFAULT
 };
 const PENDING_TTL_MS = 2 * 60 * 1000;
 let pageUrl = "";
 let renderToken = 0;
+let logoLoadId = 0;
+let pendingLogoLoad = null;
 
 function toast(msg) {
   $("#toast").textContent = msg;
@@ -38,6 +40,7 @@ function showEmpty() {
 }
 
 async function render() {
+  discardStaleLogo();
   const text = currentText();
   $("#hint").textContent = contentHint(text);
   autoSizeText();
@@ -67,16 +70,18 @@ async function render() {
 }
 
 function requireText() {
+  discardStaleLogo();
   const text = currentText();
   if (isBlank(text)) throw new Error("Nothing to encode yet.");
   return text;
 }
 
 function saveSettings() {
-  const { logo, ...rest } = state;
+  const { logo, logoFor, ...rest } = state;
   const toSave = { ...rest };
-  // Keep the logo only if it is reasonably small.
-  if (logo && logo.length < LOGO_STORE_LIMIT) toSave.logo = logo;
+  // Keep the logo only if it is reasonably small, together with the exact
+  // text it belongs to so a later popup can tell whether it is stale.
+  if (logo && logo.length < LOGO_STORE_LIMIT) { toSave.logo = logo; toSave.logoFor = logoFor; }
   chrome.storage.local.set({ qwSettings: toSave }).catch(() => {});
 }
 
@@ -133,15 +138,75 @@ function downloadBlob(blob, filename) {
 function applyLogo(logo, label) {
   const before = state.ecc;
   const ecc = eccForLogo(before);
-  update({ logo, ecc });
+  update({ logo, logoFor: currentText().trim(), ecc });
   const notes = [];
   if (ecc !== before) notes.push(`EC → ${ecc}`);
   if (logo && logo.length >= LOGO_STORE_LIMIT) notes.push("too large to save across sessions");
   toast(label + (notes.length ? ` (${notes.join("; ")})` : "") + ".");
 }
 
+// Invalidate any upload or favicon that has not finished loading.
+function cancelLogoLoad() {
+  logoLoadId++;
+  pendingLogoLoad = null;
+}
+
+function beginLogoLoad() {
+  cancelLogoLoad();
+  pendingLogoLoad = { id: logoLoadId, text: currentText().trim() };
+  return logoLoadId;
+}
+
+// URL/text changed: a logo added for the previous destination must not ride
+// along. Style settings (preset, colors, shapes, EC, size) stay.
+function discardStaleLogo() {
+  let cleared = false;
+  if (pendingLogoLoad && pendingLogoLoad.text !== currentText().trim()) {
+    cancelLogoLoad();
+    cleared = true;
+  }
+  const patch = logoPatchForText(state, currentText());
+  if (patch) {
+    Object.assign(state, patch);
+    syncControls();
+    saveSettings();
+    cleared = true;
+  }
+  return cleared;
+}
+
+function readLogo(blobOrFile, id, label, errorLabel) {
+  if (!pendingLogoLoad || pendingLogoLoad.id !== id) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    // Only the latest request may apply, and only to the content it started with.
+    if (!pendingLogoLoad || pendingLogoLoad.id !== id) return;
+    if (discardStaleLogo()) {
+      toast("Logo discarded because the content changed.");
+      return;
+    }
+    cancelLogoLoad();
+    applyLogo(reader.result, label);
+  };
+  reader.onerror = () => failLogoLoad(id, errorLabel);
+  reader.readAsDataURL(blobOrFile);
+}
+
+function failLogoLoad(id, message) {
+  if (!pendingLogoLoad || pendingLogoLoad.id !== id) return;
+  cancelLogoLoad();
+  toast(message);
+}
+
 function wire() {
-  $("#text").addEventListener("input", render);
+  const onTextChange = () => {
+    if (discardStaleLogo()) toast("Logo cleared because the content changed.");
+  };
+  $("#text").addEventListener("input", () => {
+    onTextChange();
+    render();
+  });
+  $("#text").addEventListener("change", onTextChange);
   for (const [colorId, hexId, key] of [["#fg-color", "#fg-hex", "fg"], ["#bg-color", "#bg-hex", "bg"]]) {
     $(colorId).addEventListener("input", (e) => update({ [key]: e.target.value }));
     $(hexId).addEventListener("change", (e) => {
@@ -160,10 +225,12 @@ function wire() {
   $("#logo-file").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => applyLogo(reader.result, "Logo added");
-    reader.onerror = () => toast("Could not read that logo.");
-    reader.readAsDataURL(file);
+    const id = beginLogoLoad();
+    try {
+      readLogo(file, id, "Logo added", "Could not read that logo.");
+    } catch {
+      failLogoLoad(id, "Could not read that logo.");
+    }
     e.target.value = "";
   });
   $("#logo-favicon").addEventListener("click", async () => {
@@ -171,16 +238,17 @@ function wire() {
     const target = /^https?:\/\//i.test(typed) ? typed : pageUrl;
     if (!/^https?:\/\//i.test(target)) { toast("No site URL to take a favicon from."); return; }
     const url = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(target)}&size=64`);
+    const id = beginLogoLoad();
     try {
-      const blob = await (await fetch(url)).blob();
-      const reader = new FileReader();
-      reader.onload = () => applyLogo(reader.result, "Favicon logo added");
-      reader.readAsDataURL(blob);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Favicon unavailable");
+      const blob = await response.blob();
+      readLogo(blob, id, "Favicon logo added", "Could not load that site's favicon.");
     } catch {
-      toast("Could not load that site's favicon.");
+      failLogoLoad(id, "Could not load that site's favicon.");
     }
   });
-  $("#logo-remove").addEventListener("click", () => { update({ logo: null }); toast("Logo removed."); });
+  $("#logo-remove").addEventListener("click", () => { cancelLogoLoad(); update({ logo: null, logoFor: null }); toast("Logo removed."); });
 
   $("#download").addEventListener("click", async () => {
     try {
@@ -240,6 +308,8 @@ async function takePendingText() {
       $("#text").value = tab.url;
     }
   }
+  // Popup (re)opened: drop a saved logo that belongs to a different page.
+  discardStaleLogo();
   syncControls();
   render();
   // Gentle review invitation: counts this open as one genuine use and shows

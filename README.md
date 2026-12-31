@@ -17,7 +17,7 @@ the QR generator web app.
   foreground/background with hex entry and a low-contrast warning
 - Square / rounded / circle modules and corner styles
 - Error correction L/M/Q/H, export sizes 128–1024 px
-- **Center logo** — upload an image or use the site's favicon, size 15–35%
+- **Center logo** — upload an image or use the site's favicon, size 15–35%. The logo is cleared when the URL or text changes.
   (error correction is nudged up automatically)
 - **Download PNG** or **SVG** (named after the site) and **copy image** to
   clipboard

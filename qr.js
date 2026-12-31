@@ -83,6 +83,16 @@ function capacityMessage(ecc) {
 function eccForLogo(ecc) {
   return "H";
 }
+// A center logo belongs to the exact text/URL it was added for. When the
+// encoded text changes (navigation, popup reopened on another page, or a
+// manual edit), the logo must not carry over to the new destination.
+// Returns a state patch clearing the logo, or null when it still applies.
+// Legacy saved logos have no logoFor and are treated as stale.
+function logoPatchForText(state, text) {
+  if (!state || !state.logo) return null;
+  if (state.logoFor && state.logoFor === String(text ?? "").trim()) return null;
+  return { logo: null, logoFor: null, logoPercent: LOGO_DEFAULT };
+}
 
 // Returns {count, isDark(row,col)} or throws with a friendly message.
 function buildMatrix(text, ecc) {
@@ -295,6 +305,6 @@ async function renderQrSvg(text, style) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { QUIET_ZONE, SIZE_OPTIONS, PRESETS, LOGO_STORE_LIMIT, normalizeHex, contrastRatio,
-    snapLogoPercent, isBlank, contentHint, downloadName, resolveExport, exportStatus, eccForLogo,
+    snapLogoPercent, logoPatchForText, LOGO_DEFAULT, isBlank, contentHint, downloadName, resolveExport, exportStatus, eccForLogo,
     buildMatrix, renderQrSvg };
 }
