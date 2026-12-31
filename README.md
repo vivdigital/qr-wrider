@@ -28,8 +28,10 @@ the QR generator web app.
 
 Minimal permissions: `activeTab` (the current tab's URL, only when you
 click), `contextMenus`, `storage`, `favicon`. No host permissions, no
-network calls, nothing leaves your machine. See the
+automatic network calls. Your QR codes and content stay on your machine. See the
 [Wrider Privacy Policy](https://wrider.dev/privacy/).
+
+If you choose **Report a problem**, QR Wrider opens a prefilled GitHub issue containing your note, the extension name, its version and your browser. The extension does not add page URLs, page content or browsing history. Nothing is opened until you press Send, and the issue is published only when you submit it on GitHub. GitHub handles the visit under its own privacy policy.
 
 On `chrome://` pages and the Chrome Web Store, Chrome does not share the
 tab URL, so the popup opens with an empty text box there.

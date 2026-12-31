@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-31
+
+### Added
+
+- Added a Report a problem link at the bottom that opens a prefilled GitHub issue for you to review and submit.
+
 ## [0.3.8] - 2026-12-31
 
 ### Fixed
