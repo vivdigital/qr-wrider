@@ -69,9 +69,23 @@
   <input type="range" id="logo-percent" min="15" max="35" step="5" value="25">
 </label>
 
+<div class="wrider-report-footer" id="wrider-report-footer">
+  <details id="report-box">
+    <summary>Report a problem</summary>
+    <div class="wrider-report-form">
+      <label class="wrider-report-note-label" for="report-note">What happened?</label>
+      <textarea id="report-note" rows="2" maxlength="1000" placeholder="Optional note"></textarea>
+      <p id="report-meta"></p>
+      <p>Sends only your note and the details above. Send opens a prefilled GitHub issue; the issue becomes public only if you submit it there, so leave out personal information. <a href="https://wrider.dev/privacy/" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+      <p id="report-status" role="status"></p>
+      <div class="wrider-report-actions"><button type="button" id="report-send">Send report</button></div>
+    </div>
+  </details>
+</div>
 <script src="vendor/qrcode.js"></script>
 <script src="qr.js"></script>
 <script src="review-prompt.js"></script>
 <script src="popup.js"></script>
+<script src="report.js"></script>
 </body>
 </html>
