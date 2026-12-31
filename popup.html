@@ -27,6 +27,7 @@
   </div>
 </div>
 <p id="error" class="error" hidden></p>
+<p id="inverted" class="notice" role="status" hidden>Light code on a dark background. For printing, use a dark foreground on a light background so more scanners can read it.</p>
 <p id="contrast" class="error" hidden>Low contrast — some scanners may struggle with these colors.</p>
 
 <div id="presets" role="group" aria-label="Color presets"></div>
@@ -51,6 +52,7 @@
       <option value="Q">Quartile (~25%)</option>
       <option value="H">High (~30%)</option>
     </select>
+    <span id="ecc-hint" class="notice" hidden>High error correction keeps codes with a logo scannable. Remove the logo to choose another level.</span>
   </label>
   <label>Export size
     <select id="size"></select>

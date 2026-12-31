@@ -83,6 +83,14 @@ function capacityMessage(ecc) {
 function eccForLogo(ecc) {
   return "H";
 }
+// Enforce reliable error correction for every preview and export with a logo.
+function safeEcc(style) {
+  return style.logo ? eccForLogo(style.ecc) : style.ecc;
+}
+function isInverted(foreground, background) {
+  const fg = normalizeHex(foreground), bg = normalizeHex(background);
+  return !!(fg && bg && luminance(fg) > luminance(bg));
+}
 // A center logo belongs to the exact text/URL it was added for. When the
 // encoded text changes (navigation, popup reopened on another page, or a
 // manual edit), the logo must not carry over to the new destination.
@@ -192,7 +200,7 @@ function drawLogo(ctx, image, modules, scale, style) {
 // style: {fg,bg,ecc,size,modules,corners,logo,logoPercent}
 // Returns a canvas at the requested export size (or larger for dense codes).
 async function renderQrCanvas(text, style) {
-  const { count, isDark } = buildMatrix(text, style.ecc);
+  const { count, isDark } = buildMatrix(text, safeEcc(style));
   const exported = resolveExport(count, style.size);
   const crisp = (count + QUIET_ZONE * 2) * exported.scale;
   const canvas = document.createElement("canvas");
@@ -268,7 +276,7 @@ async function logoPngDataUrl(src) {
 }
 // Returns {svg, width, height}. Vector units are modules; width/height are px.
 async function renderQrSvg(text, style) {
-  const { count, isDark } = buildMatrix(text, style.ecc);
+  const { count, isDark } = buildMatrix(text, safeEcc(style));
   const exported = resolveExport(count, style.size);
   const units = count + QUIET_ZONE * 2;
   const fg = normalizeHex(style.fg) || "#000000";
@@ -305,6 +313,6 @@ async function renderQrSvg(text, style) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { QUIET_ZONE, SIZE_OPTIONS, PRESETS, LOGO_STORE_LIMIT, normalizeHex, contrastRatio,
-    snapLogoPercent, logoPatchForText, LOGO_DEFAULT, isBlank, contentHint, downloadName, resolveExport, exportStatus, eccForLogo,
+    snapLogoPercent, safeEcc, isInverted, logoPatchForText, LOGO_DEFAULT, isBlank, contentHint, downloadName, resolveExport, exportStatus, eccForLogo,
     buildMatrix, renderQrSvg };
 }

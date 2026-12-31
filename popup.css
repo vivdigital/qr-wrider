@@ -143,3 +143,5 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   cursor: pointer;
 }
 .wrider-review-prompt .wrider-review-dismiss:hover { background: #242424; color: #f5f5f5; }
+.notice { color: #c8c8c8; font-size: 12px; margin: 4px 0; }
+span.notice { display: block; font-weight: 400; }
