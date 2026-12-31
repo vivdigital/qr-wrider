@@ -1,5 +1,5 @@
 'use strict';
-// Wrider family standing style (Fred, 2026-12-26).
+// Wrider family standing style.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

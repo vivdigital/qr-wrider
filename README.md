@@ -14,9 +14,9 @@ the QR generator web app.
 - Editable multi-line text, so it doubles as a general QR maker and keeps
   line breaks in vCards and multi-line selections
 - Color presets (Classic, Ink, Night, Ember, Wrider) plus custom
-  foreground/background with hex entry and a low-contrast warning
+  foreground/background with hex entry, a low-contrast warning, and a printing notice for light-on-dark colors
 - Square / rounded / circle modules and corner styles
-- Error correction L/M/Q/H, export sizes 128–1024 px
+- Error correction L/M/Q/H (High while a center logo is set), export sizes 128–1024 px
 - **Center logo** — upload an image or use the site's favicon, size 15–35%. The logo is cleared when the URL or text changes.
   (error correction is nudged up automatically)
 - **Download PNG** or **SVG** (named after the site) and **copy image** to

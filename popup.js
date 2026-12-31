@@ -41,6 +41,7 @@ function showEmpty() {
 
 async function render() {
   discardStaleLogo();
+  if (state.logo && state.ecc !== "H") syncControls();
   const text = currentText();
   $("#hint").textContent = contentHint(text);
   autoSizeText();
@@ -50,6 +51,7 @@ async function render() {
     showEmpty();
     errorEl.hidden = true;
     $("#contrast").hidden = true;
+    $("#inverted").hidden = true;
     return;
   }
   try {
@@ -62,15 +64,19 @@ async function render() {
     errorEl.hidden = true;
   } catch (e) {
     if (token !== renderToken) return;
-    errorEl.textContent = e.message;
+    errorEl.textContent = state.logo && /too long for this error-correction level/.test(e.message)
+      ? "That text is too long for a QR code with a logo. Shorten it, or remove the logo."
+      : e.message;
     errorEl.hidden = false;
     showEmpty();
   }
   $("#contrast").hidden = contrastRatio(state.fg, state.bg) >= 3;
+  $("#inverted").hidden = !isInverted(state.fg, state.bg);
 }
 
 function requireText() {
   discardStaleLogo();
+  if (state.logo && state.ecc !== "H") syncControls();
   const text = currentText();
   if (isBlank(text)) throw new Error("Nothing to encode yet.");
   return text;
@@ -85,19 +91,39 @@ function saveSettings() {
   chrome.storage.local.set({ qwSettings: toSave }).catch(() => {});
 }
 
+function ensureLogoEcc() {
+  const ecc = safeEcc(state);
+  if (state.ecc !== ecc) {
+    state.ecc = ecc;
+    return true;
+  }
+  return false;
+}
+
+function paintSlider(el) {
+  if (!el.style || typeof el.style.setProperty !== "function") return;
+  const min = parseFloat(el.min || "0"), max = parseFloat(el.max || "100"), v = parseFloat(el.value);
+  const pct = max > min && isFinite(v) ? ((v - min) / (max - min)) * 100 : 0;
+  el.style.setProperty("--wr-fill", Math.max(0, Math.min(100, pct)) + "%");
+}
+
 function syncControls() {
+  ensureLogoEcc();
   $("#fg-color").value = state.fg;
   $("#fg-hex").value = state.fg;
   $("#bg-color").value = state.bg;
   $("#bg-hex").value = state.bg;
   $("#modules").value = state.modules;
   $("#corners").value = state.corners;
+  for (const option of $("#ecc").options || []) option.disabled = !!state.logo && option.value !== "H";
   $("#ecc").value = state.ecc;
+  $("#ecc-hint").hidden = !state.logo;
   $("#size").value = String(state.size);
   $("#logo-percent").value = String(state.logoPercent);
   $("#logo-percent-label").textContent = state.logoPercent + "%";
   $("#logo-remove").hidden = !state.logo;
   $("#logo-size-row").hidden = !state.logo;
+  paintSlider($("#logo-percent"));
 }
 
 function update(patch) {
@@ -310,6 +336,7 @@ async function takePendingText() {
   }
   // Popup (re)opened: drop a saved logo that belongs to a different page.
   discardStaleLogo();
+  if (ensureLogoEcc()) saveSettings();
   syncControls();
   render();
   // Gentle review invitation: counts this open as one genuine use and shows
@@ -321,19 +348,11 @@ async function takePendingText() {
 })();
 
 // Wrider family style: paint the crimson fill of pill range sliders up to the current value.
+// Values assigned by syncControls paint there; user changes paint here.
 (function () {
-  function paint(el) {
-    var min = parseFloat(el.min || '0'), max = parseFloat(el.max || '100'), v = parseFloat(el.value);
-    var pct = max > min && isFinite(v) ? ((v - min) / (max - min)) * 100 : 0;
-    el.style.setProperty('--wr-fill', Math.max(0, Math.min(100, pct)) + '%');
-  }
-  function paintAll() { document.querySelectorAll('input[type="range"]').forEach(paint); }
-  document.addEventListener('input', function (e) { if (e.target && e.target.matches && e.target.matches('input[type="range"]')) paint(e.target); }, true);
-  document.addEventListener('change', function (e) { if (e.target && e.target.matches && e.target.matches('input[type="range"]')) paint(e.target); }, true);
+  function paintAll() { document.querySelectorAll('input[type="range"]').forEach(paintSlider); }
+  const onChange = function (e) { if (e.target && e.target.matches && e.target.matches('input[type="range"]')) paintSlider(e.target); };
+  document.addEventListener('input', onChange, true);
+  document.addEventListener('change', onChange, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAll); else paintAll();
-  // Values set from storage land after load; repaint when attributes/DOM settle.
-  window.addEventListener('load', function () { paintAll(); setTimeout(paintAll, 300); setTimeout(paintAll, 1200); });
-  new MutationObserver(paintAll).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'min', 'max', 'hidden'] });
-  // Popup scripts assign slider values as properties, which fire no event; keep the fill in sync.
-  setInterval(paintAll, 400);
 })();

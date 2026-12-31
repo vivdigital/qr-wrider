@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-31
+
+### Fixed
+
+- Codes with a center logo always use High error correction in previews, PNG, and SVG exports.
+- A notice appears when the foreground is lighter than the background, which can make printed codes harder to scan.
+- The logo size slider repaints only when its value changes.
+
 ## [0.3.7] - 2026-12-30
 
 ### Fixed
@@ -32,13 +40,13 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- High-contrast v2 16px and 32px toolbar icons from Lumen: solid white silhouettes with vivid Wrider Red scanner bars and a thin dark outline, so the icon stands out on black, dark, and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
+- High-contrast v2 16px and 32px toolbar icons: solid white silhouettes with vivid Wrider Red scanner bars and a thin dark outline, so the icon stands out on black, dark, and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
 
 ## [0.3.3] - 2026-12-26
 
 ### Changed
 
-- New full-bleed 16px and 32px toolbar icons from Lumen, so the icon reads clearly on dark and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
+- New full-bleed 16px and 32px toolbar icons, so the icon reads clearly on dark and light Chrome toolbars. The 48px and 128px dark-tile badges are unchanged.
 
 ## [0.3.2] - 2026-12-26
 
@@ -50,7 +58,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Replaced the extension icons with Fred's approved Option A (Unified Wrider Scanner Hardware) icon set: `icons/icon16.png`, `icons/icon32.png`, `icons/icon48.png`, `icons/icon128.png`.
+- Replaced the extension icons with the Wrider Scanner icon set: `icons/icon16.png`, `icons/icon32.png`, `icons/icon48.png`, `icons/icon128.png`.
 - Added the master vector source `icons/icon.svg` (not included in the release zip).
 
 ## [0.3.0] - 2026-12-23
@@ -100,7 +108,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Back to the narrow popup Fayez preferred, with Download/Copy beside the
+- Back to the narrow popup, with Download/Copy beside the
   172px preview instead of below the controls, single-line URL box, hint in
   the header, and proper right-side padding.
 
